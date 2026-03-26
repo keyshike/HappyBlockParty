@@ -1,0 +1,112 @@
+{
+    "Grid": {
+        "Width": 20,
+        "Height": 1000,
+        "VisibleRows": 80,
+        "BufferRows": 5,
+        "CellSize": 32,
+        "CameraSmoothSpeed": 5.0
+    },
+    "BlockGeneration": {
+        "TSpawnDefault": 3.0,
+        "TSpawnMin": 0.1,
+        "TSpawnMax": 10.0,
+        "TDropDefault": 0.5,
+        "TDropMin": 0.1,
+        "TDropMax": 2.0,
+        "MaxActiveBlocks": 5,
+        "SoftDropMultiplier": 5.0,
+        "LockDelay": 0.5,
+        "SpawnOffsetY": 3
+    },
+    "Score": {
+        "ScoreSingle": 100,
+        "ScoreDouble": 300,
+        "ScoreTriple": 500,
+        "ScoreTetris": 800,
+        "ComboMultipliers": [1.0, 1.2, 1.5, 1.8, 2.0, 2.5],
+        "ComboBonuses": [0, 50, 100, 150, 200, 300],
+        "Milestones": [
+            { "Height": 100, "Score": 1000, "Title": "初出茅庐" },
+            { "Height": 250, "Score": 3000, "Title": "小有所成" },
+            { "Height": 500, "Score": 8000, "Title": "登堂入室" },
+            { "Height": 750, "Score": 15000, "Title": "炉火纯青" },
+            { "Height": 900, "Score": 25000, "Title": "登峰造极" },
+            { "Height": 1000, "Score": 50000, "Title": "传奇大师" }
+        ]
+    },
+    "Difficulty": {
+        "DifficultyInterval": 120.0,
+        "StageSpawnModifiers": [0.0, -0.1, -0.2, -0.3, -0.4],
+        "StageDropModifiers": [0.0, -0.1, -0.15, -0.2, -0.25]
+    },
+    "Comment": {
+        "BlockDurability": 1,
+        "PerUserCooldown": 5.0,
+        "GlobalMaxTriggersPerSecond": 3,
+        "ShapeMappings": [
+            { "Keyword": "I", "ShapeId": "I" },
+            { "Keyword": "L", "ShapeId": "L" },
+            { "Keyword": "J", "ShapeId": "J" },
+            { "Keyword": "S", "ShapeId": "S" },
+            { "Keyword": "Z", "ShapeId": "Z" },
+            { "Keyword": "T", "ShapeId": "T" },
+            { "Keyword": "O", "ShapeId": "O" }
+        ]
+    },
+    "Gift": {
+        "Levels": [
+            { "Level": 1, "EffectType": 0, "BlockCount": 1, "BlockDurability": 2, "GarbageDurability": 0, "GarbageRowsPerSecond": 0, "GarbageDuration": 0, "HolesPerRow": 1 },
+            { "Level": 2, "EffectType": 0, "BlockCount": 10, "BlockDurability": 2, "GarbageDurability": 0, "GarbageRowsPerSecond": 0, "GarbageDuration": 0, "HolesPerRow": 1 },
+            { "Level": 3, "EffectType": 0, "BlockCount": 20, "BlockDurability": 2, "GarbageDurability": 0, "GarbageRowsPerSecond": 0, "GarbageDuration": 0, "HolesPerRow": 1 },
+            { "Level": 4, "EffectType": 1, "BlockCount": 0, "BlockDurability": 0, "GarbageDurability": 1, "GarbageRowsPerSecond": 1.0, "GarbageDuration": 5.0, "HolesPerRow": 1 },
+            { "Level": 5, "EffectType": 1, "BlockCount": 0, "BlockDurability": 0, "GarbageDurability": 1, "GarbageRowsPerSecond": 2.0, "GarbageDuration": 5.0, "HolesPerRow": 1 },
+            { "Level": 6, "EffectType": 1, "BlockCount": 0, "BlockDurability": 0, "GarbageDurability": 1, "GarbageRowsPerSecond": 2.0, "GarbageDuration": 10.0, "HolesPerRow": 1 },
+            { "Level": 7, "EffectType": 1, "BlockCount": 0, "BlockDurability": 0, "GarbageDurability": 2, "GarbageRowsPerSecond": 2.0, "GarbageDuration": 10.0, "HolesPerRow": 1 },
+            { "Level": 8, "EffectType": 1, "BlockCount": 0, "BlockDurability": 0, "GarbageDurability": 4, "GarbageRowsPerSecond": 2.0, "GarbageDuration": 10.0, "HolesPerRow": 1 }
+        ],
+        "GiftMappings": [
+            { "Level": 1, "GiftId": "", "DisplayName": "小星星" },
+            { "Level": 2, "GiftId": "", "DisplayName": "玫瑰花" },
+            { "Level": 3, "GiftId": "", "DisplayName": "加速火箭" },
+            { "Level": 4, "GiftId": "", "DisplayName": "守护炸弹" },
+            { "Level": 5, "GiftId": "", "DisplayName": "超级礼花" },
+            { "Level": 6, "GiftId": "", "DisplayName": "传奇宝箱" },
+            { "Level": 7, "GiftId": "", "DisplayName": "至尊王冠" },
+            { "Level": 8, "GiftId": "", "DisplayName": "终极大招" }
+        ]
+    },
+    "AISkill": {
+        "_comment_cumulative": "累计消行技能：每消满N行生成一个NxN炸弹",
+        "BombTriggerLines": 5,
+        "BombRadius": 2,
+
+        "_comment_evolution": "AI进化：累计消满N行触发，AI加速+生成加快，可重复",
+        "EvolutionTriggerLines": 20,
+        "EvolutionDuration": 10.0,
+        "EvolutionSpeedBoost": 0.5,
+        "EvolutionSpawnReduction": 0.3,
+
+        "_comment_ultimate": "AI终极：累计消满N行触发，全面高速，可重复。SpawnReduction是核心参数",
+        "UltimateTriggerLines": 50,
+        "UltimateDuration": 20.0,
+        "UltimateSpeedBoost": 1.0,
+        "UltimateSpawnReduction": 0.7,
+
+        "_comment_combo": "连消技能：N连消起触发炸弹，每多1连消多1个炸弹",
+        "ComboTriggerThreshold": 3,
+        "ComboBombRadius": 2,
+
+        "_comment_instant": "一次性消除：单次消>=3行或>=4行触发不同大小炸弹",
+        "InstantClear3Radius": 2,
+        "InstantClear4Radius": 3
+    },
+    "Like": {
+        "CheckInterval": 15.0,
+        "RollingWindowDuration": 30.0,
+        "ViewerRatioThreshold": 2.0,
+        "NormalBlockChance": 0.1,
+        "DurableBlockChance": 0.05,
+        "DurableBlockDurability": 2
+    }
+}
