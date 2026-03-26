@@ -37,7 +37,9 @@ namespace BlockParty.Core.Views.Game
         private Sprite _glowSprite;
         private Material _neonMaterial;
         private Material _glowMaterial;
-        private Sprite[] _digitSprites;
+        
+        // 是否使用外部皮肤（预着色，不需要 tint）
+        private bool _isSkinned;
         
         // 是否已初始化
         private bool _isInitialized;
@@ -59,8 +61,9 @@ namespace BlockParty.Core.Views.Game
             _cellSize = cellSize;
             
             CreateMaterials();
-            _cellSprite = CreateCellSprite();
-            _glowSprite = CreateGlowSprite();
+            _cellSprite = SpriteAssetManager.GetBlockCellSprite(block.ShapeId);
+            _glowSprite = SpriteAssetManager.GetBlockGlowSprite();
+            _isSkinned = SpriteAssetManager.IsBlockSkinned(block.ShapeId);
             
             // 创建4个单元格渲染器
             CreateCellRenderers();
@@ -92,11 +95,6 @@ namespace BlockParty.Core.Views.Game
             {
                 _glowMaterial = new Material(defaultShader);
             }
-
-            // 生成数字精灵（0-9）
-            _digitSprites = new Sprite[10];
-            for (int d = 0; d <= 9; d++)
-                _digitSprites[d] = DigitSpriteUtil.CreateDigitSprite(d);
         }
 
         /// <summary>
@@ -175,10 +173,10 @@ namespace BlockParty.Core.Views.Game
             if (_blockInstance == null) return;
 
             var cells = _blockInstance.GetOccupiedCells();
-            var color = _blockInstance.Color;
+            var color = _isSkinned ? Color.white : _blockInstance.Color;
             
             // 发光颜色（更亮）
-            Color glowColor = color;
+            Color glowColor = _blockInstance.Color;
             glowColor.a = _blockInstance.IsFocused ? 0.6f : 0.35f;
             
             // 根据焦点状态调整颜色
@@ -209,9 +207,9 @@ namespace BlockParty.Core.Views.Game
                 // 耐久数字
                 _durabilityRenderers[i].transform.localPosition = localPos;
                 int dur = _blockInstance.Durability;
-                if (dur > 1 && dur <= 9 && _digitSprites != null)
+                if (dur > 1 && dur <= 9)
                 {
-                    _durabilityRenderers[i].sprite = _digitSprites[dur];
+                    _durabilityRenderers[i].sprite = SpriteAssetManager.GetDigitSprite(dur);
                     _durabilityRenderers[i].enabled = true;
                 }
                 else
@@ -266,8 +264,8 @@ namespace BlockParty.Core.Views.Game
             _blockInstance.IsFocused = isFocused;
             
             // 更新颜色
-            var color = _blockInstance.Color;
-            Color glowColor = color;
+            var color = _isSkinned ? Color.white : _blockInstance.Color;
+            Color glowColor = _blockInstance.Color;
             
             if (!isFocused)
             {
@@ -316,92 +314,6 @@ namespace BlockParty.Core.Views.Game
         public void PlayHardDropAnimation(Vector2Int from, Vector2Int to)
         {
             UpdatePosition();
-        }
-
-        /// <summary>
-        /// 创建方块精灵（带边缘高亮）
-        /// </summary>
-        private Sprite CreateCellSprite()
-        {
-            int size = 64;
-            var texture = new Texture2D(size, size);
-            texture.filterMode = FilterMode.Bilinear;
-            var colors = new Color[size * size];
-            
-            int border = 3;
-            int innerBorder = 6;
-            
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    Color c;
-                    
-                    // 外边框（亮边）
-                    if (x < border || x >= size - border || y < border || y >= size - border)
-                    {
-                        c = new Color(1f, 1f, 1f, 0.8f);
-                    }
-                    // 内边框
-                    else if (x < innerBorder || x >= size - innerBorder || y < innerBorder || y >= size - innerBorder)
-                    {
-                        c = new Color(1f, 1f, 1f, 0.4f);
-                    }
-                    // 内部渐变
-                    else
-                    {
-                        float fx = (float)(x - innerBorder) / (size - 2 * innerBorder);
-                        float fy = (float)(y - innerBorder) / (size - 2 * innerBorder);
-                        float brightness = 0.7f + 0.3f * fy; // 底部亮一点
-                        c = new Color(brightness, brightness, brightness, 1f);
-                    }
-                    
-                    colors[y * size + x] = c;
-                }
-            }
-            
-            texture.SetPixels(colors);
-            texture.Apply();
-            
-            return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
-        }
-
-        /// <summary>
-        /// 创建发光精灵（模糊边缘）
-        /// </summary>
-        private Sprite CreateGlowSprite()
-        {
-            int size = 64;
-            var texture = new Texture2D(size, size);
-            texture.filterMode = FilterMode.Bilinear;
-            var colors = new Color[size * size];
-            
-            float center = size / 2f;
-            float maxDist = size / 2f;
-            
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    float dx = x - center;
-                    float dy = y - center;
-                    
-                    // 使用 box 形状而不是圆形
-                    float distX = Mathf.Abs(dx) / maxDist;
-                    float distY = Mathf.Abs(dy) / maxDist;
-                    float dist = Mathf.Max(distX, distY);
-                    
-                    // 柔和的边缘衰减
-                    float alpha = 1f - Mathf.SmoothStep(0.4f, 1f, dist);
-                    
-                    colors[y * size + x] = new Color(1f, 1f, 1f, alpha);
-                }
-            }
-            
-            texture.SetPixels(colors);
-            texture.Apply();
-            
-            return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
         }
 
         /// <summary>

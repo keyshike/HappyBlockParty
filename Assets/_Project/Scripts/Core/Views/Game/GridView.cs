@@ -40,7 +40,6 @@ namespace BlockParty.Core.Views.Game
         private Sprite _cellSprite;
         private Sprite _glowSprite;
         private Material _neonMaterial;
-        private Sprite[] _digitSprites; // index 0-9
         
         // 可视区域
         private int _visibleRows;
@@ -92,17 +91,12 @@ namespace BlockParty.Core.Views.Game
 
         private void CreateSpritesAndMaterials()
         {
-            _cellSprite = CreateCellSprite();
-            _glowSprite = CreateGlowSprite();
+            _cellSprite = SpriteAssetManager.GetBlockCellSprite("I"); // 默认精灵用于初始化
+            _glowSprite = SpriteAssetManager.GetBlockGlowSprite();
             
             var neonShader = Shader.Find("BlockParty/NeonBlock");
             if (neonShader != null)
                 _neonMaterial = new Material(neonShader);
-
-            // 生成数字精灵（0-9）
-            _digitSprites = new Sprite[10];
-            for (int d = 0; d <= 9; d++)
-                _digitSprites[d] = DigitSpriteUtil.CreateDigitSprite(d);
         }
 
         private void CreateCellRenderers()
@@ -199,7 +193,7 @@ namespace BlockParty.Core.Views.Game
             );
 
             var bgRenderer = bgObj.AddComponent<SpriteRenderer>();
-            bgRenderer.sprite = CreateSimpleSprite();
+            bgRenderer.sprite = SpriteAssetManager.GetSimpleSprite();
             bgRenderer.color = _backgroundColor;
             bgRenderer.sortingOrder = -10;
             bgRenderer.transform.localScale = new Vector3(
@@ -207,72 +201,6 @@ namespace BlockParty.Core.Views.Game
                 _visibleRows * _cellSize * 1.02f,
                 1f
             );
-        }
-
-        private Sprite CreateCellSprite()
-        {
-            int size = 64;
-            var texture = new Texture2D(size, size);
-            texture.filterMode = FilterMode.Bilinear;
-            var colors = new Color[size * size];
-            int border = 3;
-            int innerBorder = 5;
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    Color c;
-                    if (x < border || x >= size - border || y < border || y >= size - border)
-                        c = new Color(1f, 1f, 1f, 0.9f);
-                    else if (x < innerBorder || x >= size - innerBorder || y < innerBorder || y >= size - innerBorder)
-                        c = new Color(1f, 1f, 1f, 0.5f);
-                    else
-                    {
-                        float fy = (float)(y - innerBorder) / (size - 2 * innerBorder);
-                        float brightness = 0.65f + 0.35f * fy;
-                        c = new Color(brightness, brightness, brightness, 1f);
-                    }
-                    colors[y * size + x] = c;
-                }
-            }
-            texture.SetPixels(colors);
-            texture.Apply();
-            return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
-        }
-
-        private Sprite CreateGlowSprite()
-        {
-            int size = 64;
-            var texture = new Texture2D(size, size);
-            texture.filterMode = FilterMode.Bilinear;
-            var colors = new Color[size * size];
-            float center = size / 2f;
-            float maxDist = size / 2f;
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    float distX = Mathf.Abs(x - center) / maxDist;
-                    float distY = Mathf.Abs(y - center) / maxDist;
-                    float dist = Mathf.Max(distX, distY);
-                    float alpha = 1f - Mathf.SmoothStep(0.35f, 1f, dist);
-                    colors[y * size + x] = new Color(1f, 1f, 1f, alpha);
-                }
-            }
-            texture.SetPixels(colors);
-            texture.Apply();
-            return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
-        }
-
-        private Sprite CreateSimpleSprite()
-        {
-            var texture = new Texture2D(4, 4);
-            var colors = new Color[16];
-            for (int i = 0; i < 16; i++)
-                colors[i] = Color.white;
-            texture.SetPixels(colors);
-            texture.Apply();
-            return Sprite.Create(texture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4);
         }
 
         public void UpdateViewPosition(int viewY)
@@ -290,51 +218,7 @@ namespace BlockParty.Core.Views.Game
                 for (int localY = 0; localY < _visibleRows + 5; localY++)
                 {
                     int worldY = _currentViewY + localY;
-                    
-                    if (worldY >= 0 && worldY < _gridHeight)
-                    {
-                        var state = _gridModel.GetCellState(x, worldY);
-                        
-                        if (state == CellState.Occupied)
-                        {
-                            int durability = _gridModel.GetCellDurability(x, worldY);
-                            float dFactor = Mathf.Min(durability, 5);
-
-                            Color cellColor = _gridModel.GetCellColor(x, worldY);
-                            cellColor = Color.Lerp(cellColor, Color.white, (dFactor - 1) * 0.15f);
-                            _cellRenderers[x, localY].color = cellColor;
-                            
-                            Color glowColor = _gridModel.GetCellColor(x, worldY);
-                            glowColor.a = _glowAlpha * (1f + (dFactor - 1) * 0.35f);
-                            _glowRenderers[x, localY].color = glowColor;
-
-                            float scale = _cellSize * _glowScale * (1f + (dFactor - 1) * 0.08f);
-                            _glowRenderers[x, localY].transform.localScale = Vector3.one * scale;
-
-                            // 耐久数字：>1 时显示
-                            if (durability > 1 && durability <= 9)
-                            {
-                                _durabilityRenderers[x, localY].sprite = _digitSprites[durability];
-                                _durabilityRenderers[x, localY].color = Color.white;
-                            }
-                            else
-                            {
-                                _durabilityRenderers[x, localY].sprite = null;
-                            }
-                        }
-                        else
-                        {
-                            _cellRenderers[x, localY].color = Color.clear;
-                            _glowRenderers[x, localY].color = Color.clear;
-                            _durabilityRenderers[x, localY].sprite = null;
-                        }
-                    }
-                    else
-                    {
-                        _cellRenderers[x, localY].color = Color.clear;
-                        _glowRenderers[x, localY].color = Color.clear;
-                        _durabilityRenderers[x, localY].sprite = null;
-                    }
+                    RefreshCellInternal(x, localY, worldY);
                 }
             }
         }
@@ -346,31 +230,65 @@ namespace BlockParty.Core.Views.Game
             if (localY < 0 || localY >= _visibleRows + 5) return;
             if (x < 0 || x >= _gridWidth) return;
 
-            var state = _gridModel.GetCellState(x, worldY);
-            
-            if (state == CellState.Occupied)
+            RefreshCellInternal(x, localY, worldY);
+        }
+
+        private void RefreshCellInternal(int x, int localY, int worldY)
+        {
+            if (worldY >= 0 && worldY < _gridHeight)
             {
-                int durability = _gridModel.GetCellDurability(x, worldY);
-                float dFactor = Mathf.Min(durability, 5);
-
-                Color cellColor = _gridModel.GetCellColor(x, worldY);
-                cellColor = Color.Lerp(cellColor, Color.white, (dFactor - 1) * 0.15f);
-                _cellRenderers[x, localY].color = cellColor;
+                var state = _gridModel.GetCellState(x, worldY);
                 
-                Color glowColor = _gridModel.GetCellColor(x, worldY);
-                glowColor.a = _glowAlpha * (1f + (dFactor - 1) * 0.35f);
-                _glowRenderers[x, localY].color = glowColor;
-
-                float scale = _cellSize * _glowScale * (1f + (dFactor - 1) * 0.08f);
-                _glowRenderers[x, localY].transform.localScale = Vector3.one * scale;
-
-                if (durability > 1 && durability <= 9)
+                if (state == CellState.Occupied)
                 {
-                    _durabilityRenderers[x, localY].sprite = _digitSprites[durability];
-                    _durabilityRenderers[x, localY].color = Color.white;
+                    int durability = _gridModel.GetCellDurability(x, worldY);
+                    float dFactor = Mathf.Min(durability, 5);
+
+                    // 根据 shapeId 选择精灵并判断是否 skinned
+                    string shapeId = _gridModel.GetCellShapeId(x, worldY);
+                    if (!string.IsNullOrEmpty(shapeId))
+                    {
+                        _cellRenderers[x, localY].sprite = SpriteAssetManager.GetBlockCellSprite(shapeId);
+                    }
+
+                    bool skinned = !string.IsNullOrEmpty(shapeId) && SpriteAssetManager.IsBlockSkinned(shapeId);
+
+                    Color cellColor;
+                    if (skinned)
+                    {
+                        // 外部皮肤：白色基底，耐久度仍做轻微白化
+                        cellColor = Color.Lerp(Color.white, Color.white, (dFactor - 1) * 0.15f);
+                    }
+                    else
+                    {
+                        cellColor = _gridModel.GetCellColor(x, worldY);
+                        cellColor = Color.Lerp(cellColor, Color.white, (dFactor - 1) * 0.15f);
+                    }
+                    _cellRenderers[x, localY].color = cellColor;
+                    
+                    // 发光始终用原色
+                    Color glowColor = _gridModel.GetCellColor(x, worldY);
+                    glowColor.a = _glowAlpha * (1f + (dFactor - 1) * 0.35f);
+                    _glowRenderers[x, localY].color = glowColor;
+
+                    float scale = _cellSize * _glowScale * (1f + (dFactor - 1) * 0.08f);
+                    _glowRenderers[x, localY].transform.localScale = Vector3.one * scale;
+
+                    // 耐久数字：>1 时显示
+                    if (durability > 1 && durability <= 9)
+                    {
+                        _durabilityRenderers[x, localY].sprite = SpriteAssetManager.GetDigitSprite(durability);
+                        _durabilityRenderers[x, localY].color = Color.white;
+                    }
+                    else
+                    {
+                        _durabilityRenderers[x, localY].sprite = null;
+                    }
                 }
                 else
                 {
+                    _cellRenderers[x, localY].color = Color.clear;
+                    _glowRenderers[x, localY].color = Color.clear;
                     _durabilityRenderers[x, localY].sprite = null;
                 }
             }

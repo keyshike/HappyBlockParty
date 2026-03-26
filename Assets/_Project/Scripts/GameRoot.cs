@@ -134,6 +134,10 @@ namespace BlockParty
         {
             if (_initialized) return;
 
+            // 0. 预加载所有精灵资源
+            SpriteAssetManager.PreloadAll();
+            IconLoader.PreloadAll();
+
             // 1. 创建核心 Presenter
             _gamePresenter = new GamePresenter(Config);
 
@@ -490,6 +494,7 @@ namespace BlockParty
             _interactionPresenter?.Shutdown();
             _gamePresenter?.Dispose();
             Events?.ClearAll();
+            SpriteAssetManager.ClearCache();
         }
 
         #endregion

@@ -24,7 +24,7 @@ namespace BlockParty.Core.Views.Game
         public void Initialize(float cellSize)
         {
             _cellSize = cellSize;
-            _cellSprite = CreateGhostSprite();
+            _cellSprite = SpriteAssetManager.GetGhostSprite();
             
             // 创建4个单元格渲染器
             _cellRenderers = new SpriteRenderer[4];
@@ -97,39 +97,6 @@ namespace BlockParty.Core.Views.Game
         public void Hide()
         {
             gameObject.SetActive(false);
-        }
-
-        /// <summary>
-        /// 创建幽灵方块精灵（虚线边框）
-        /// </summary>
-        private Sprite CreateGhostSprite()
-        {
-            var texture = new Texture2D(32, 32);
-            var colors = new Color[32 * 32];
-            
-            for (int y = 0; y < 32; y++)
-            {
-                for (int x = 0; x < 32; x++)
-                {
-                    // 创建虚线边框效果
-                    bool isBorder = x < 2 || x >= 30 || y < 2 || y >= 30;
-                    bool isDash = ((x + y) / 4) % 2 == 0;
-                    
-                    if (isBorder && isDash)
-                    {
-                        colors[y * 32 + x] = Color.white;
-                    }
-                    else
-                    {
-                        colors[y * 32 + x] = Color.clear;
-                    }
-                }
-            }
-            
-            texture.SetPixels(colors);
-            texture.Apply();
-            
-            return Sprite.Create(texture, new Rect(0, 0, 32, 32), new Vector2(0.5f, 0.5f), 32);
         }
     }
 }

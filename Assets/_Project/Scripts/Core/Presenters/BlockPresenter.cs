@@ -337,7 +337,7 @@ namespace BlockParty.Core.Presenters
             var cells = block.GetOccupiedCells();
 
             // 将方块写入网格
-            _gridModel.LockCells(cells, block.Color, block.Durability);
+            _gridModel.LockCells(cells, block.Color, block.Durability, block.ShapeId);
 
             _events.Publish(GameEventType.BlockLocked, new BlockLockedEventData
             {

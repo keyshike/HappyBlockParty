@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using BlockParty.Infrastructure.Events;
+using BlockParty.Core.Views.Game;
 
 namespace BlockParty.Core.Views.Effects
 {
@@ -63,25 +64,8 @@ namespace BlockParty.Core.Views.Effects
 
         private void CreateParticleMaterial()
         {
-            // 创建圆形粒子纹理
-            int size = 32;
-            _particleTexture = new Texture2D(size, size);
-            var colors = new Color[size * size];
-            float center = size / 2f;
-
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    float dist = Vector2.Distance(new Vector2(x, y), new Vector2(center, center)) / center;
-                    float alpha = Mathf.Clamp01(1f - dist);
-                    alpha = alpha * alpha; // 更柔和的边缘
-                    colors[y * size + x] = new Color(1f, 1f, 1f, alpha);
-                }
-            }
-
-            _particleTexture.SetPixels(colors);
-            _particleTexture.Apply();
+            // 从 SpriteAssetManager 获取粒子纹理
+            _particleTexture = SpriteAssetManager.GetParticleTexture();
 
             // 创建材质
             var shader = Shader.Find("Particles/Standard Unlit");
@@ -446,8 +430,7 @@ namespace BlockParty.Core.Views.Effects
         {
             UnsubscribeEvents();
             
-            if (_particleTexture != null)
-                Destroy(_particleTexture);
+            // 粒子纹理由 SpriteAssetManager 统一管理，此处不销毁
             if (_particleMaterial != null)
                 Destroy(_particleMaterial);
 

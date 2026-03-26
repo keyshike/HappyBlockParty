@@ -38,8 +38,8 @@ namespace BlockParty.Core.Views.Game
             _skillManager = skillManager;
             _cellSize = cellSize;
 
-            _bombSprite = CreateBombSprite();
-            _glowSprite = CreateGlowSprite();
+            _bombSprite = SpriteAssetManager.GetBombSprite();
+            _glowSprite = SpriteAssetManager.GetBombGlowSprite();
 
             _skillManager.OnGridBombsChanged += RefreshBombs;
 
@@ -158,93 +158,6 @@ namespace BlockParty.Core.Views.Game
                 );
                 _bombContainers[i].localPosition = basePos + new Vector3(shakeX, shakeY, 0);
             }
-        }
-
-        /// <summary>
-        /// 创建炸弹图标精灵（简单的圆形+十字 标识）
-        /// </summary>
-        private Sprite CreateBombSprite()
-        {
-            int size = 64;
-            var texture = new Texture2D(size, size);
-            texture.filterMode = FilterMode.Bilinear;
-            var colors = new Color[size * size];
-
-            float center = size / 2f;
-            float radius = size * 0.4f;
-
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    float dx = x - center;
-                    float dy = y - center;
-                    float dist = Mathf.Sqrt(dx * dx + dy * dy);
-
-                    if (dist <= radius)
-                    {
-                        // 圆形主体
-                        float edge = 1f - Mathf.SmoothStep(radius - 3f, radius, dist);
-                        colors[y * size + x] = new Color(1f, 1f, 1f, edge);
-                    }
-                    else
-                    {
-                        colors[y * size + x] = Color.clear;
-                    }
-
-                    // 十字标记
-                    bool crossH = Mathf.Abs(dy) < 2f && dist < radius * 0.6f;
-                    bool crossV = Mathf.Abs(dx) < 2f && dist < radius * 0.6f;
-                    if (crossH || crossV)
-                    {
-                        colors[y * size + x] = new Color(1f, 0.3f, 0.1f, 1f);
-                    }
-                }
-            }
-
-            // 引线（顶部）
-            for (int y = (int)(center + radius); y < size - 2; y++)
-            {
-                int lx = size / 2;
-                if (lx >= 0 && lx < size && y >= 0 && y < size)
-                    colors[y * size + lx] = new Color(1f, 0.8f, 0.2f, 1f);
-            }
-
-            texture.SetPixels(colors);
-            texture.Apply();
-
-            return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
-        }
-
-        /// <summary>
-        /// 创建发光精灵（模糊方形边缘）
-        /// </summary>
-        private Sprite CreateGlowSprite()
-        {
-            int size = 64;
-            var texture = new Texture2D(size, size);
-            texture.filterMode = FilterMode.Bilinear;
-            var colors = new Color[size * size];
-
-            float c = size / 2f;
-            float maxDist = size / 2f;
-
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    float distX = Mathf.Abs(x - c) / maxDist;
-                    float distY = Mathf.Abs(y - c) / maxDist;
-                    float dist = Mathf.Max(distX, distY);
-                    float alpha = 1f - Mathf.SmoothStep(0.3f, 1f, dist);
-                    colors[y * size + x] = new Color(1f, 1f, 1f, alpha);
-                }
-            }
-
-            texture.SetPixels(colors);
-            texture.Apply();
-
-            return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
         }
 
         private void OnDestroy()

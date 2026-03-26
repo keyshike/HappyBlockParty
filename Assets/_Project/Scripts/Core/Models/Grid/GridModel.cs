@@ -23,6 +23,9 @@ namespace BlockParty.Core.Models.Grid
         // 单元格耐久度（消除次数，0=无方块，1=普通，2+=需多次消除）
         private readonly int[,] _durability;
         
+        // 单元格形状ID（用于渲染时选择对应皮肤，纯视觉，不影响游戏逻辑）
+        private readonly string[,] _cellShapeIds;
+        
         // 当前最高堆叠高度
         private int _maxHeight;
 
@@ -48,6 +51,7 @@ namespace BlockParty.Core.Models.Grid
             _grid = new CellState[width, height];
             _cellColors = new Color[width, height];
             _durability = new int[width, height];
+            _cellShapeIds = new string[width, height];
             _maxHeight = 0;
 
             // 初始化所有单元格为空
@@ -129,6 +133,15 @@ namespace BlockParty.Core.Models.Grid
             return _durability[x, y];
         }
 
+        /// <summary>
+        /// 获取单元格的形状ID（用于选择对应皮肤渲染）
+        /// </summary>
+        public string GetCellShapeId(int x, int y)
+        {
+            if (!IsInBounds(x, y)) return null;
+            return _cellShapeIds[x, y];
+        }
+
         #endregion
 
         #region 单元格操作
@@ -137,13 +150,15 @@ namespace BlockParty.Core.Models.Grid
         /// 锁定单元格（方块落地时调用）
         /// </summary>
         /// <param name="durability">耐久度，1=普通，2+=需多次消除</param>
-        public void LockCell(int x, int y, Color color, int durability = 1)
+        /// <param name="shapeId">方块形状ID，用于渲染皮肤选择</param>
+        public void LockCell(int x, int y, Color color, int durability = 1, string shapeId = null)
         {
             if (!IsInBounds(x, y)) return;
             
             _grid[x, y] = CellState.Occupied;
             _cellColors[x, y] = color;
             _durability[x, y] = durability;
+            _cellShapeIds[x, y] = shapeId;
             
             // 更新最高高度
             if (y + 1 > _maxHeight)
@@ -156,11 +171,12 @@ namespace BlockParty.Core.Models.Grid
         /// 锁定多个单元格
         /// </summary>
         /// <param name="durability">耐久度，1=普通，2+=需多次消除</param>
-        public void LockCells(Vector2Int[] cells, Color color, int durability = 1)
+        /// <param name="shapeId">方块形状ID，用于渲染皮肤选择</param>
+        public void LockCells(Vector2Int[] cells, Color color, int durability = 1, string shapeId = null)
         {
             foreach (var cell in cells)
             {
-                LockCell(cell.x, cell.y, color, durability);
+                LockCell(cell.x, cell.y, color, durability, shapeId);
             }
         }
 
@@ -174,6 +190,7 @@ namespace BlockParty.Core.Models.Grid
             _grid[x, y] = CellState.Empty;
             _cellColors[x, y] = Color.clear;
             _durability[x, y] = 0;
+            _cellShapeIds[x, y] = null;
         }
 
         /// <summary>
@@ -196,6 +213,7 @@ namespace BlockParty.Core.Models.Grid
                     _grid[x, y] = CellState.Empty;
                     _cellColors[x, y] = Color.clear;
                     _durability[x, y] = 0;
+                    _cellShapeIds[x, y] = null;
                 }
             }
             _maxHeight = 0;
@@ -294,6 +312,7 @@ namespace BlockParty.Core.Models.Grid
                     _grid[x, y] = _grid[x, y + 1];
                     _cellColors[x, y] = _cellColors[x, y + 1];
                     _durability[x, y] = _durability[x, y + 1];
+                    _cellShapeIds[x, y] = _cellShapeIds[x, y + 1];
                 }
             }
             
@@ -303,6 +322,7 @@ namespace BlockParty.Core.Models.Grid
                 _grid[x, _maxHeight - 1] = CellState.Empty;
                 _cellColors[x, _maxHeight - 1] = Color.clear;
                 _durability[x, _maxHeight - 1] = 0;
+                _cellShapeIds[x, _maxHeight - 1] = null;
             }
             
             // 更新最高高度
@@ -353,6 +373,7 @@ namespace BlockParty.Core.Models.Grid
                             _grid[x, row] = CellState.Empty;
                             _cellColors[x, row] = Color.clear;
                             _durability[x, row] = 0;
+                            _cellShapeIds[x, row] = null;
                         }
                     }
                 }
@@ -397,6 +418,7 @@ namespace BlockParty.Core.Models.Grid
                     _grid[x, y] = _grid[x, y + 1];
                     _cellColors[x, y] = _cellColors[x, y + 1];
                     _durability[x, y] = _durability[x, y + 1];
+                    _cellShapeIds[x, y] = _cellShapeIds[x, y + 1];
                 }
             }
             
@@ -408,6 +430,7 @@ namespace BlockParty.Core.Models.Grid
                     _grid[x, _maxHeight - 1] = CellState.Empty;
                     _cellColors[x, _maxHeight - 1] = Color.clear;
                     _durability[x, _maxHeight - 1] = 0;
+                    _cellShapeIds[x, _maxHeight - 1] = null;
                 }
             }
         }
@@ -447,6 +470,7 @@ namespace BlockParty.Core.Models.Grid
                 _grid[column, y] = CellState.Empty;
                 _cellColors[column, y] = Color.clear;
                 _durability[column, y] = 0;
+                _cellShapeIds[column, y] = null;
             }
             
             UpdateMaxHeight();
@@ -467,6 +491,7 @@ namespace BlockParty.Core.Models.Grid
                     _grid[column, y] = CellState.Empty;
                     _cellColors[column, y] = Color.clear;
                     _durability[column, y] = 0;
+                    _cellShapeIds[column, y] = null;
                 }
             }
             
@@ -571,6 +596,7 @@ namespace BlockParty.Core.Models.Grid
                     _grid[x, y] = _grid[x, srcY];
                     _cellColors[x, y] = _cellColors[x, srcY];
                     _durability[x, y] = _durability[x, srcY];
+                    _cellShapeIds[x, y] = _cellShapeIds[x, srcY];
                 }
             }
 
@@ -585,6 +611,7 @@ namespace BlockParty.Core.Models.Grid
                     _grid[x, r] = CellState.Occupied;
                     _cellColors[x, r] = garbageColor;
                     _durability[x, r] = durability;
+                    _cellShapeIds[x, r] = "Garbage";
                 }
 
                 // 随机挖空洞
@@ -601,6 +628,7 @@ namespace BlockParty.Core.Models.Grid
                     _grid[hx, r] = CellState.Empty;
                     _cellColors[hx, r] = Color.clear;
                     _durability[hx, r] = 0;
+                    _cellShapeIds[hx, r] = null;
                 }
             }
 
